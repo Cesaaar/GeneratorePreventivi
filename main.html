@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generatore Preventivi WhatsApp</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            max-width: 500px;
+            width: 100%;
+            padding: 30px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 20px;
+        }
+        
+        .header h1 {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .form-group {
+            margin-bottom: 18px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        input[type="date"],
+        input[type="number"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="tel"]:focus,
+        input[type="date"]:focus,
+        input[type="number"]:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        .servizi-container {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .servizio-item {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+            background: white;
+            padding: 10px;
+            border-radius: 6px;
+        }
+        
+        .servizio-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .btn-rimuovi {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            grid-column: 1 / -1;
+            transition: background 0.3s;
+        }
+        
+        .btn-rimuovi:hover {
+            background: #ff3838;
+        }
+        
+        .btn-aggiungi {
+            background: #2ed573;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            width: 100%;
+            transition: background 0.3s;
+            margin-bottom: 20px;
+        }
+        
+        .btn-aggiungi:hover {
+            background: #26de81;
+        }
+        
+        .totale-section {
+            background: #f0f5ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .totale-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .totale-row:last-child {
+            margin-bottom: 0;
+            font-size: 18px;
+            font-weight: bold;
+            color: #667eea;
+            border-top: 1px solid #ddd;
+            padding-top: 8px;
+            margin-top: 8px;
+        }
+        
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+        
+        .btn-secondary {
+            background: #dfe6e9;
+            color: #333;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        
+        .btn-secondary:hover {
+            background: #ced3d9;
+        }
+        
+        .preview-section {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            display: none;
+            margin-bottom: 15px;
+        }
+        
+        .preview-section.active {
+            display: block;
+        }
+        
+        .preview-section h3 {
+            color: #333;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        #previewText {
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #333;
+            border: 1px solid #ddd;
+            word-wrap: break-word;
+            white-space: pre-wrap;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+        
+        .btn-copia {
+            background: #1e90ff;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+        
+        .btn-copia:hover {
+            background: #1873cc;
+        }
+        
+        .alert {
+            padding: 10px 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 13px;
+            display: none;
+        }
+        
+        .alert.success {
+            display: block;
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert.info {
+            display: block;
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        @media (max-width: 500px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .servizio-item {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Generatore Preventivi</h1>
+            <p>Crea e invia via WhatsApp Business</p>
+        </div>
+        
+        <div id="successAlert" class="alert success">✓ Testo copiato negli appunti!</div>
+        <div id="infoAlert" class="alert info">ℹ Compila i dati e aggiungi i servizi</div>
+        
+        <form id="preventiveForm">
+            <!-- Dati cliente -->
+            <fieldset style="border: none; padding: 0;">
+                <legend style="font-weight: bold; color: #333; margin-bottom: 15px; font-size: 16px;">Dati Cliente</legend>
+                
+                <div class="form-group">
+                    <label for="nomeCliente">Nome Cliente *</label>
+                    <input type="text" id="nomeCliente" placeholder="es. Mario Rossi" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="emailCliente">Email (facoltativo)</label>
+                    <input type="email" id="emailCliente" placeholder="mario.rossi@email.com">
+                </div>
+                
+                <div class="form-group">
+                    <label for="telefonoCliente">Telefono (facoltativo)</label>
+                    <input type="tel" id="telefonoCliente" placeholder="349 123 4567">
+                </div>
+            </fieldset>
+            
+            <!-- Dati preventivo -->
+            <fieldset style="border: none; padding: 0; margin-top: 25px;">
+                <legend style="font-weight: bold; color: #333; margin-bottom: 15px; font-size: 16px;">Dati Preventivo</legend>
+                
+                <div class="form-group">
+                    <label for="numeroPreventivo">Numero Preventivo *</label>
+                    <input type="text" id="numeroPreventivo" placeholder="es. 001/2025" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="dataPreventivo">Data Preventivo *</label>
+                    <input type="date" id="dataPreventivo" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="dataScadenza">Data Scadenza Offerta (facoltativo)</label>
+                    <input type="date" id="dataScadenza">
+                </div>
+                
+                <div class="form-group">
+                    <label for="descrizioneAggiuntiva">Note/Descrizione (facoltativo)</label>
+                    <textarea id="descrizioneAggiuntiva" placeholder="es. Preventivo valido per 30 giorni. Contattaci per dettagli."></textarea>
+                </div>
+            </fieldset>
+            
+            <!-- Servizi -->
+            <fieldset style="border: none; padding: 0; margin-top: 25px;">
+                <legend style="font-weight: bold; color: #333; margin-bottom: 15px; font-size: 16px;">Servizi</legend>
+                
+                <div class="servizi-container" id="serviziContainer">
+                    <div class="servizio-item">
+                        <input type="text" class="servizio-nome" placeholder="es. Assistenza PC" value="">
+                        <input type="number" class="servizio-prezzo" placeholder="€ 0.00" step="0.01" value="">
+                        <button type="button" class="btn-rimuovi" onclick="rimuoviServizio(this)">Rimuovi</button>
+                    </div>
+                </div>
+                
+                <button type="button" class="btn-aggiungi" onclick="aggiungiServizio()">+ Aggiungi Servizio</button>
+            </fieldset>
+            
+            <!-- Sconto/IVA -->
+            <fieldset style="border: none; padding: 0; margin-top: 25px;">
+                <legend style="font-weight: bold; color: #333; margin-bottom: 15px; font-size: 16px;">Totali</legend>
+                
+                <div class="form-group">
+                    <label for="percentualeSconto">Sconto % (facoltativo)</label>
+                    <input type="number" id="percentualeSconto" placeholder="0" step="0.01" value="0" min="0" max="100" oninput="calcolaTotale()">
+                </div>
+                
+                <div class="form-group">
+                    <label for="percentualeIVA">IVA % (facoltativo)</label>
+                    <input type="number" id="percentualeIVA" placeholder="0" step="0.01" value="0" min="0" max="100" oninput="calcolaTotale()">
+                </div>
+            </fieldset>
+            
+            <!-- Totale -->
+            <div class="totale-section">
+                <div class="totale-row">
+                    <span>Subtotale:</span>
+                    <span id="subtotale">€ 0.00</span>
+                </div>
+                <div class="totale-row">
+                    <span>Sconto:</span>
+                    <span id="scontoImporto">€ 0.00</span>
+                </div>
+                <div class="totale-row">
+                    <span>Imponibile:</span>
+                    <span id="imponibile">€ 0.00</span>
+                </div>
+                <div class="totale-row">
+                    <span>IVA:</span>
+                    <span id="ivaImporto">€ 0.00</span>
+                </div>
+                <div class="totale-row">
+                    <span>Totale:</span>
+                    <span id="totale">€ 0.00</span>
+                </div>
+            </div>
+            
+            <!-- Preview -->
+            <div class="preview-section" id="previewSection">
+                <h3>Anteprima Messaggio WhatsApp:</h3>
+                <div id="previewText"></div>
+                <button type="button" class="btn-copia" onclick="copiaInAppunti()">📋 Copia Testo</button>
+            </div>
+            
+            <!-- Bottoni azione -->
+            <div class="action-buttons">
+                <button type="button" class="btn-primary" onclick="generaPreview()">👁️ Anteprima</button>
+                <button type="reset" class="btn-secondary">🔄 Ripulisci</button>
+            </div>
+        </form>
+    </div>
+    
+    <script>
+        // Imposta data odierna come default
+        document.getElementById('dataPreventivo').valueAsDate = new Date();
+        
+        function aggiungiServizio() {
+            const container = document.getElementById('serviziContainer');
+            const div = document.createElement('div');
+            div.className = 'servizio-item';
+            div.innerHTML = `
+                <input type="text" class="servizio-nome" placeholder="es. Rimozione virus">
+                <input type="number" class="servizio-prezzo" placeholder="€ 0.00" step="0.01" value="" oninput="calcolaTotale()">
+                <button type="button" class="btn-rimuovi" onclick="rimuoviServizio(this)">Rimuovi</button>
+            `;
+            container.appendChild(div);
+        }
+        
+        function rimuoviServizio(btn) {
+            btn.parentElement.remove();
+            calcolaTotale();
+        }
+        
+        function calcolaTotale() {
+            const servizi = document.querySelectorAll('.servizio-item');
+            let subtotale = 0;
+            
+            servizi.forEach(s => {
+                const prezzo = parseFloat(s.querySelector('.servizio-prezzo').value) || 0;
+                subtotale += prezzo;
+            });
+            
+            const percentualeSconto = parseFloat(document.getElementById('percentualeSconto').value) || 0;
+            const scontoImporto = (subtotale * percentualeSconto) / 100;
+            const imponibile = subtotale - scontoImporto;
+            
+            const percentualeIVA = parseFloat(document.getElementById('percentualeIVA').value) || 0;
+            const ivaImporto = (imponibile * percentualeIVA) / 100;
+            const totale = imponibile + ivaImporto;
+            
+            document.getElementById('subtotale').textContent = '€ ' + subtotale.toFixed(2);
+            document.getElementById('scontoImporto').textContent = '€ ' + scontoImporto.toFixed(2);
+            document.getElementById('imponibile').textContent = '€ ' + imponibile.toFixed(2);
+            document.getElementById('ivaImporto').textContent = '€ ' + ivaImporto.toFixed(2);
+            document.getElementById('totale').textContent = '€ ' + totale.toFixed(2);
+        }
+        
+        function generaPreview() {
+            const nomeCliente = document.getElementById('nomeCliente').value.trim();
+            const emailCliente = document.getElementById('emailCliente').value.trim();
+            const telefonoCliente = document.getElementById('telefonoCliente').value.trim();
+            const numeroPreventivo = document.getElementById('numeroPreventivo').value.trim();
+            const dataPreventivo = document.getElementById('dataPreventivo').value;
+            const dataScadenza = document.getElementById('dataScadenza').value;
+            const descrizioneAggiuntiva = document.getElementById('descrizioneAggiuntiva').value.trim();
+            
+            if (!nomeCliente || !numeroPreventivo || !dataPreventivo) {
+                alert('⚠️ Compila almeno: Nome Cliente, Numero Preventivo e Data');
+                return;
+            }
+            
+            const servizi = document.querySelectorAll('.servizio-item');
+            if (servizi.length === 0) {
+                alert('⚠️ Aggiungi almeno un servizio');
+                return;
+            }
+            
+            let testo = `🔹 *PREVENTIVO #${numeroPreventivo}*\n`;
+            testo += `\n👤 Cliente: ${nomeCliente}\n`;
+            
+            if (emailCliente) {
+                testo += `📧 Email: ${emailCliente}\n`;
+            }
+            if (telefonoCliente) {
+                testo += `📱 Telefono: ${telefonoCliente}\n`;
+            }
+            
+            testo += `\n📅 Data: ${new Date(dataPreventivo).toLocaleDateString('it-IT', { year: 'numeric', month: 'long', day: 'numeric' })}\n`;
+            
+            if (dataScadenza) {
+                testo += `⏰ Valido fino al: ${new Date(dataScadenza).toLocaleDateString('it-IT', { year: 'numeric', month: 'long', day: 'numeric' })}\n`;
+            }
+            
+            testo += `\n*━━━ SERVIZI ━━━*\n`;
+            
+            servizi.forEach((s, index) => {
+                const nome = s.querySelector('.servizio-nome').value.trim() || `Servizio ${index + 1}`;
+                const prezzo = parseFloat(s.querySelector('.servizio-prezzo').value) || 0;
+                testo += `${index + 1}. ${nome}: €${prezzo.toFixed(2)}\n`;
+            });
+            
+            const subtotale = Array.from(servizi).reduce((sum, s) => sum + (parseFloat(s.querySelector('.servizio-prezzo').value) || 0), 0);
+            const percentualeSconto = parseFloat(document.getElementById('percentualeSconto').value) || 0;
+            const scontoImporto = (subtotale * percentualeSconto) / 100;
+            const imponibile = subtotale - scontoImporto;
+            const percentualeIVA = parseFloat(document.getElementById('percentualeIVA').value) || 0;
+            const ivaImporto = (imponibile * percentualeIVA) / 100;
+            const totale = imponibile + ivaImporto;
+            
+            testo += `\n*━━━ TOTALI ━━━*\n`;
+            testo += `Subtotale: €${subtotale.toFixed(2)}\n`;
+            if (percentualeSconto > 0) {
+                testo += `Sconto (${percentualeSconto}%): -€${scontoImporto.toFixed(2)}\n`;
+            }
+            if (percentualeIVA > 0) {
+                testo += `IVA (${percentualeIVA}%): €${ivaImporto.toFixed(2)}\n`;
+            }
+            testo += `\n*💰 TOTALE: €${totale.toFixed(2)}*\n`;
+            
+            if (descrizioneAggiuntiva) {
+                testo += `\n📝 Note: ${descrizioneAggiuntiva}\n`;
+            }
+            
+            testo += `\nPer confermare o richiedere modifiche, contattaci pure!\n`;
+            testo += `Grazie! 😊\n`;
+            
+            document.getElementById('previewText').textContent = testo;
+            document.getElementById('previewSection').classList.add('active');
+            document.getElementById('previewSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        
+        function copiaInAppunti() {
+            const testo = document.getElementById('previewText').textContent;
+            navigator.clipboard.writeText(testo).then(() => {
+                const alert = document.getElementById('successAlert');
+                alert.style.display = 'block';
+                setTimeout(() => {
+                    alert.style.display = 'none';
+                }, 3000);
+            }).catch(err => {
+                alert('Errore nella copia: ' + err);
+            });
+        }
+        
+        // Calcola totale al caricamento
+        window.addEventListener('load', calcolaTotale);
+    </script>
+</body>
+</html>
